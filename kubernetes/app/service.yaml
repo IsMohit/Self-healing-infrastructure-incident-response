@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: self-healing-api
+  namespace: self-healing
+spec:
+  type: ClusterIP
+
+  selector:
+    app: self-healing-api
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+      protocol: TCP
