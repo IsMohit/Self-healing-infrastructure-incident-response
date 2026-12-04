@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Secrets and credentials
+*.pem
+*.key
+*.crt
+secrets/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+.env.*
+
+# Ansible
+*.retry
+vault_password_file
+
+# Terraform (reserved for future use)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Docker and Kubernetes generated files
+*.log
+*.pid
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.bak
+*.swp
