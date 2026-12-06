@@ -41,7 +41,12 @@ grafana:
   enabled: true
 
   persistence:
-    enabled: false
+    enabled: true
+    type: pvc
+    storageClassName: local-path
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
 
   resources:
     requests:
