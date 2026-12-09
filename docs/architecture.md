@@ -76,3 +76,37 @@ Ansible should not duplicate Kubernetes' normal Pod replacement behavior.
 - Restrict Kubernetes API permissions.
 - Keep credentials and private configuration outside Git.
 - Record remediation activity for troubleshooting and auditing.
+
+## 7. Centralized Logging Implementation
+
+### Log Collection
+- Grafana Alloy runs as a Kubernetes DaemonSet.
+- Alloy discovers Kubernetes Pods through the Kubernetes API.
+- `loki.source.kubernetes` streams container logs.
+- `discovery.relabel` extracts Kubernetes metadata.
+- Log streams include namespace, Pod, container, and cluster labels.
+- The cluster label is set to `k3s-lab`.
+
+### Log Storage
+- Grafana Loki runs in SingleBinary mode.
+- Loki uses filesystem-based storage.
+- A 10Gi PersistentVolumeClaim backed by the K3s local-path StorageClass
+  provides persistent storage.
+- Log retention is configured for 168 hours (7 days).
+
+### Log Querying and Visualization
+- Grafana uses Loki as a log data source.
+- LogQL is used to filter, count, and aggregate log entries.
+- Application logs can be filtered by Kubernetes namespace, Pod,
+  container, and severity.
+- Grafana dashboards provide log volume, severity distribution,
+  error trends, namespace-level activity, and log stream views.
+
+### Logging Data Flow
+
+1. Kubernetes workloads write logs to stdout/stderr.
+2. Grafana Alloy discovers Pods and streams their container logs.
+3. Alloy attaches Kubernetes metadata labels.
+4. Alloy forwards log entries to Loki.
+5. Loki stores and indexes the log streams.
+6. Grafana queries Loki using LogQL and displays the results.
