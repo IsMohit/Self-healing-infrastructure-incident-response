@@ -86,3 +86,67 @@ Kubernetes and application log monitoring.
 
 **Conclusion:** All six logging dashboard panels were configured and
 verified using Loki as the Grafana data source.
+
+## Experiment 4: Prometheus Alerting and Alertmanager Webhook Notifications
+
+**Objective:** Verify that custom Prometheus alert rules detect application and
+Kubernetes issues, and that Alertmanager delivers firing and resolved
+notifications to a webhook receiver.
+
+**Environment:**
+- Platform: K3s
+- Monitoring namespace: monitoring
+- Application namespace: self-healing
+- Alert evaluation interval: 30 seconds
+- PrometheusRule: self-healing-alerts
+- AlertmanagerConfig: self-healing-alertmanager
+- Webhook receiver: alertmanager-test-receiver
+
+**Alert rules implemented:**
+1. SelfHealingAPIUnavailable — detects an unavailable application target.
+2. SelfHealingAPIHighErrorRate — detects an HTTP error rate above 5%.
+3. SelfHealingDeploymentReplicasMismatch — detects fewer available replicas
+   than desired.
+4. SelfHealingContainerRestarting — detects at least two container restarts
+   within 10 minutes.
+5. KubernetesNodeNotReady — detects a Kubernetes node that is not Ready.
+
+**Procedure:**
+1. Created a PrometheusRule containing five custom alert rules.
+2. Validated the PrometheusRule using Kubernetes server-side dry-run.
+3. Verified that Prometheus loaded the rules and reported healthy evaluation.
+4. Triggered intentional HTTP 500 errors against the Flask application.
+5. Verified that SelfHealingAPIHighErrorRate entered the FIRING state.
+6. Configured Alertmanager to route notifications to a Kubernetes webhook
+   receiver.
+7. Verified that the receiver accepted the firing notification.
+8. Stopped generating errors and allowed the alert to recover.
+9. Verified that Alertmanager delivered the resolved notification.
+
+**Observed result:**
+- PrometheusRule: Successfully loaded and validated.
+- Custom alert rules: Five configured.
+- High HTTP error-rate alert: FIRING state verified.
+- Container restart alert: FIRING state verified during the restart experiment.
+- AlertmanagerConfig: Successfully loaded.
+- Webhook receiver Deployment: 1/1 available.
+- Firing notification: Successfully delivered; HTTP 200.
+- Resolved notification: Successfully delivered; HTTP 200.
+- Namespace label: Verified as monitoring in notification payloads.
+- Resolved notification reason: all alerts resolved.
+
+**Troubleshooting observation:**
+
+Initially, Alertmanager did not deliver notifications because the alert
+labels did not match the namespace matcher associated with the
+AlertmanagerConfig route. Adding the namespace: monitoring label to all
+five alert rules corrected the routing issue. Subsequent firing and
+resolved notifications were successfully delivered.
+
+The Kubernetes node readiness alert was also validated using a synthetic
+test expression rather than deliberately making the single-node K3s
+control-plane node NotReady.
+
+**Conclusion:** Prometheus successfully evaluated the custom alert rules,
+and Alertmanager successfully delivered both firing and resolved webhook
+notifications. The end-to-end alert notification pipeline was verified.

@@ -1,0 +1,96 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: self-healing-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: self-healing.application.rules
+      interval: 30s
+      rules:
+
+        # 1. Application target unavailable
+        - alert: SelfHealingAPIUnavailable
+          expr: |
+            up{job="self-healing-api"} == 0
+            or
+            absent(up{job="self-healing-api"})
+          for: 1m
+          labels:
+            severity: critical
+            namespace: monitoring
+            component: application
+          annotations:
+            summary: "Self-Healing API target is unavailable"
+            description: "Prometheus cannot scrape application target {{ $labels.instance }}."
+
+        # 2. Application HTTP error rate above 5%
+        - alert: SelfHealingAPIHighErrorRate
+          expr: |
+            (
+              (sum(rate(app_errors_total{namespace="self-healing"}[5m])) or vector(0))
+              /
+              clamp_min(sum(rate(app_requests_total{namespace="self-healing"}[5m])), 0.001)
+            ) > 0.05
+            and
+            sum(rate(app_requests_total{namespace="self-healing"}[5m])) > 0.01
+          for: 2m
+          labels:
+            severity: warning
+            namespace: monitoring
+            component: application
+          annotations:
+            summary: "Self-Healing API has a high HTTP error rate"
+            description: "The application HTTP error rate has exceeded 5% for at least 2 minutes."
+
+        # 3. Deployment has fewer available replicas than desired
+        - alert: SelfHealingDeploymentReplicasMismatch
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="self-healing",
+              deployment="self-healing-api"
+            }
+            <
+            on(namespace, deployment)
+            kube_deployment_spec_replicas{
+              namespace="self-healing",
+              deployment="self-healing-api"
+            }
+          for: 2m
+          labels:
+            severity: critical
+            namespace: monitoring
+            component: kubernetes
+          annotations:
+            summary: "Self-Healing API has unavailable replicas"
+            description: "The Deployment has fewer available replicas than desired."
+
+        # 4. Container restarted at least twice in 10 minutes
+        - alert: SelfHealingContainerRestarting
+          expr: |
+            increase(kube_pod_container_status_restarts_total{
+              namespace="self-healing",
+              container="self-healing-api"
+            }[10m]) >= 2
+          for: 1m
+          labels:
+            severity: warning
+            namespace: monitoring
+            component: kubernetes
+          annotations:
+            summary: "Self-Healing API container is restarting frequently"
+            description: "Container {{ $labels.container }} in Pod {{ $labels.pod }} has restarted at least twice within 10 minutes."
+
+        # 5. Kubernetes node is not Ready
+        - alert: KubernetesNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 2m
+          labels:
+            severity: critical
+            namespace: monitoring
+            component: kubernetes
+          annotations:
+            summary: "Kubernetes node is not Ready"
+            description: "Node {{ $labels.node }} has not been Ready for at least 2 minutes."

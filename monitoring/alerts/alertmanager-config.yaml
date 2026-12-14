@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: self-healing-alertmanager
+  namespace: monitoring
+spec:
+  route:
+    receiver: local-test-webhook
+    groupBy:
+      - alertname
+      - namespace
+      - severity
+    groupWait: 10s
+    groupInterval: 1m
+    repeatInterval: 4h
+
+  receivers:
+    - name: local-test-webhook
+      webhookConfigs:
+        - url: http://alertmanager-test-receiver.monitoring.svc.cluster.local:8080/
+          sendResolved: true
+          maxAlerts: 0
+          timeout: 10s
