@@ -1,22 +1,22 @@
 # Self-Healing Infrastructure & Incident Response Platform
 
-A Kubernetes-based infrastructure reliability lab that combines monitoring,
-centralized logging, alerting, and automated incident response.
+A hands-on Kubernetes reliability and observability project built using **K3s, Docker, Prometheus, Grafana, Loki, Grafana Alloy, and Alertmanager**, with **Ansible-based incident response planned for the next milestone**.
 
-The project demonstrates how infrastructure failures can be detected,
-investigated, and recovered using Kubernetes-native recovery mechanisms
-and Ansible automation.
 
-## Objectives
+**Current milestone: Phase 1 — Monitoring, Observability & Alerting completed.**
 
-- Deploy a containerized application on a single-node K3s cluster.
-- Monitor application and infrastructure metrics using Prometheus.
-- Visualize metrics using Grafana.
-- Centralize application and Kubernetes logs using Loki and Grafana Alloy.
-- Detect failures using Prometheus alert rules.
-- Route alerts through Alertmanager.
-- Automate approved remediation actions using Ansible.
-- Verify application recovery and record incident response results.
+---
+
+## Project Objectives
+
+- Deploy a containerized Flask application on a Kubernetes cluster.
+- Monitor application health, performance, and infrastructure metrics.
+- Build Grafana dashboards for application and Kubernetes observability.
+- Centralize Kubernetes logs using Grafana Alloy and Loki.
+- Configure Prometheus alert rules for application and infrastructure failures.
+- Route alerts through Alertmanager and verify webhook notifications.
+- Develop controlled incident-response workflows using Ansible.
+- Test failure scenarios and document recovery results.
 
 ## Technology Stack
 
@@ -24,61 +24,180 @@ and Ansible automation.
 |---|---|
 | Operating System | Ubuntu Linux |
 | Containerization | Docker |
-| Kubernetes | K3s, kubectl |
-| Application | Python, Flask |
+| Container Orchestration | K3s, Kubernetes, kubectl |
+| Application | Python, Flask, Gunicorn |
 | Monitoring | Prometheus, Node Exporter, kube-state-metrics |
 | Visualization | Grafana |
-| Logging | Loki, Grafana Alloy |
-| Alerting | Alertmanager |
-| Automation | Ansible |
+| Centralized Logging | Grafana Loki, Grafana Alloy |
+| Alerting | Prometheus Alert Rules, Alertmanager |
+| Automation (planned) | Ansible |
 | Version Control | Git, GitHub |
-| CI Validation | GitHub Actions |
 
 ## Architecture Overview
 
-The application runs inside K3s. Prometheus collects application and
-infrastructure metrics, while Grafana provides visualization.
+The project runs on a single-node K3s cluster inside an Ubuntu VMware virtual machine.
 
-Grafana Alloy collects container logs and forwards them to Loki.
-Prometheus evaluates alert rules and sends notifications to Alertmanager.
+### Application Layer
+A containerized Flask application exposes:
+- Application endpoints
+- Health and readiness checks
+- Prometheus metrics
+- Intentional error and workload-generation endpoints for testing
 
-Approved incidents can trigger a restricted webhook receiver, which invokes
-specific Ansible playbooks to perform controlled remediation through the
-Kubernetes API.
+### Monitoring Layer
+Prometheus collects:
+- Application request and error metrics
+- Kubernetes workload metrics
+- Container restart information
+- Node health and infrastructure metrics
+
+### Visualization Layer
+Grafana provides four dashboards:
+
+1. Application Monitoring
+2. Node & Infrastructure Monitoring
+3. Logging & Observability
+4. Kubernetes Workload & Health Monitoring
+
+### Logging Layer
+Grafana Alloy collects Kubernetes container logs and forwards them to Loki, where logs can be queried and explored through Grafana.
+
+### Alerting Layer
+Five custom Prometheus alert rules cover:
+
+| Alert | Purpose |
+|---|---|
+| `SelfHealingAPIUnavailable` | Detects an unavailable application monitoring target |
+| `SelfHealingAPIHighErrorRate` | Detects elevated application HTTP error rates |
+| `SelfHealingDeploymentReplicasMismatch` | Detects unavailable Deployment replicas |
+| `SelfHealingContainerRestarting` | Detects frequent container restarts |
+| `KubernetesNodeNotReady` | Detects Kubernetes node readiness problems |
+
+Alertmanager routes notifications to a test webhook receiver.
+
+Both firing and resolved webhook notifications have been verified successfully.
+
+**Note:** The current webhook receiver is for testing and notification validation. It is not the secured production incident-response endpoint.
 
 ## Recovery Strategy
 
-The project demonstrates two recovery layers:
+The planned platform uses two recovery layers:
 
-1. Kubernetes-native recovery, such as replacing failed Pods and restarting
-   containers when health checks fail.
-2. Ansible-based incident response, such as rolling back a faulty application
-   deployment and collecting diagnostic information.
+**1. Kubernetes-native recovery**
+
+Kubernetes handles basic workload recovery through:
+- Pod replacement
+- Container restarts
+- Liveness and readiness probes
+- Deployment replica management
+
+**2. Automated incident response**
+
+The next development milestone will introduce:
+- A secured incident-response webhook
+- Alert validation and filtering
+- Restricted remediation actions
+- Ansible playbooks
+- Kubernetes Deployment rollback
+- Incident diagnostics and recovery verification
+
+These automated remediation capabilities are not yet implemented.
 
 ## Project Status
 
+### Phase 1 — Monitoring, Observability & Alerting
+
 - [x] Environment assessment
-- [x] Local project workspace created
-- [ ] Infrastructure installation
-- [ ] Sample application development
-- [ ] Kubernetes deployment
-- [ ] Monitoring setup
-- [ ] Centralized logging
-- [ ] Alerting configuration
-- [ ] Ansible incident response
-- [ ] Failure simulation and testing
-- [ ] Documentation and demonstration
+- [x] Local project workspace
+- [x] K3s infrastructure installation
+- [x] Flask application development
+- [x] Docker containerization
+- [x] Kubernetes application deployment
+- [x] Application health probes
+- [x] Prometheus monitoring
+- [x] Grafana dashboards
+- [x] Centralized logging with Loki and Alloy
+- [x] Custom Prometheus alert rules
+- [x] Alertmanager configuration
+- [x] Firing and resolved webhook notification testing
+- [x] Documentation of experiments and results
+
+### Phase 2 — Incident Response Automation
+
+- [ ] Secure incident-response webhook
+- [ ] Alert validation and filtering
+- [ ] Ansible integration
+- [ ] Controlled Kubernetes remediation
+- [ ] Deployment rollback automation
+- [ ] Incident diagnostics and recovery verification
+
+### Phase 3 — Self-Healing Reliability
+
+- [ ] Advanced failure simulations
+- [ ] End-to-end automated recovery workflows
+- [ ] Recovery validation and testing
+- [ ] Incident reporting and documentation
+- [ ] Final demonstration
 
 ## Running Environment
 
-The initial implementation targets a single-node K3s cluster running inside
-an Ubuntu VMware virtual machine. No paid cloud infrastructure is required.
+The current implementation uses:
 
-## Security
+- Ubuntu Linux virtual machine
+- VMware virtualization
+- Single-node K3s Kubernetes cluster
+- Local container images
+- Kubernetes local-path persistent storage
 
-Credentials, kubeconfig files, private keys, and other sensitive information
-must not be committed to this repository.
+The project is designed to run locally without requiring continuously running paid cloud infrastructure.
 
-## License
+## Repository Structure
 
-To be selected.
+```text
+.
+├── app/
+├── kubernetes/
+│   ├── app/
+│   └── monitoring/
+├── helm/
+│   ├── kube-prometheus-stack/
+│   ├── loki/
+│   └── alloy/
+├── monitoring/
+│   ├── alerts/
+│   ├── dashboards/
+│   └── prometheus/
+├── logging/
+│   └── alloy/
+├── incident-response/
+│   └── webhook/
+├── ansible/
+├── scripts/
+├── docs/
+├── screenshots/
+└── README.md
+```
+
+## Testing and Documentation
+
+Implementation experiments and their observed results are documented in:
+
+- `docs/architecture.md`
+- `docs/test-results.md`
+
+The test documentation includes Kubernetes workload recovery, centralized logging, Grafana dashboards, and Prometheus/Alertmanager notification testing.
+
+## Security Considerations
+
+- Do not commit Kubernetes credentials, kubeconfig files, private keys, or access tokens.
+- Keep test-only webhook components separate from production incident-response components.
+- Future remediation workflows will use restricted, explicitly approved actions.
+
+## Project Roadmap
+
+This is an evolving reliability engineering project. The current published milestone establishes the monitoring, observability, and alerting foundation. Incident-response automation and advanced self-healing workflows will be developed in subsequent milestones.
+
+---
+
+**Author:** Mohit Khambekar
+**GitHub:** https://github.com/IsMohit
