@@ -178,6 +178,61 @@ The project is designed to run locally without requiring continuously running pa
 └── README.md
 ```
 
+## Grafana Dashboard Previews
+
+The following dashboards provide visibility into application performance, infrastructure health, Kubernetes workloads, and centralized logs.
+
+### 1. Application Monitoring
+
+![Application Monitoring](screenshots/dashboards/application-monitoring.png)
+
+### 2. Node & Infrastructure Monitoring
+
+![Node Infrastructure - Part 1](screenshots/dashboards/node-infrastructure-1.png)
+
+![Node Infrastructure - Part 2](screenshots/dashboards/node-infrastructure-2.png)
+
+### 3. Logging & Observability
+
+![Logging and Observability](screenshots/dashboards/logging-observability.png)
+
+### 4. Kubernetes Workload & Health
+
+![Kubernetes Workload Health - Part 1](screenshots/dashboards/kubernetes-workload-health-1.png)
+
+![Kubernetes Workload Health - Part 2](screenshots/dashboards/kubernetes-workload-health-2.png)
+
+## Implementation Evidence
+
+Screenshots documenting the deployed application, monitoring configuration, and alerting workflow.
+
+### Prometheus Monitoring
+
+![Prometheus Targets - Part 1](screenshots/implementation/prometheus-targets-1.png)
+
+![Prometheus Targets - Part 2](screenshots/implementation/prometheus-targets-2.png)
+
+![Prometheus Targets - Part 3](screenshots/implementation/prometheus-targets-3.png)
+
+### Prometheus Alert Rules
+
+![Prometheus Alert Rules - Part 1](screenshots/implementation/prometheus-alert-rules-1.png)
+
+![Prometheus Alert Rules - Part 2](screenshots/implementation/prometheus-alert-rules-2.png)
+
+### Alertmanager Notifications
+
+![Alertmanager Firing and Resolved Notifications](screenshots/implementation/alertmanager-webhook-notifications.png)
+
+### Kubernetes Application Deployment
+
+![Kubernetes Application Workloads](screenshots/implementation/kubernetes-application-workloads.png)
+
+### Application Health Checks
+
+![Application Health Checks](screenshots/implementation/application-health-checks.png)
+
+
 ## Testing and Documentation
 
 Implementation experiments and their observed results are documented in:
